@@ -1,0 +1,65 @@
+# .gitignore
+
+# Environment
+.env
+*.env
+.myenv
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+
+# Virtual environments
+myenv/
+venv/
+.venv/
+env/
+
+# Models (large binary files — store in DVC or HuggingFace Hub)
+models/*.joblib
+models/*.pkl
+models/*.bin
+!models/.gitkeep
+
+# Data (raw datasets are large — do not commit)
+data/raw/*.csv
+data/raw/*.zip
+data/processed/*.csv
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Notebooks checkpoints
+.ipynb_checkpoints/
+
+# Testing
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Documentation
+README.md
+INSTRUCTIONS.md
+# text files
+reply_gen.txt
+
