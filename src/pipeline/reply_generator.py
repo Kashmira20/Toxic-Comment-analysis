@@ -47,9 +47,7 @@ FALLBACK_REPLIES = {
         "Thank you for sharing your thoughts. I would appreciate if we could "
         "keep the conversation constructive and respectful."
     ),
-    "Low": (
-        "Thanks for your comment. Happy to discuss further if you would like."
-    ),
+    "Low": ("Thanks for your comment. Happy to discuss further if you would like."),
 }
 
 
@@ -76,9 +74,9 @@ def _build_prompt(comment: str, category: str, model_name: str) -> str:
     )
 
     context_map = {
-        "High":   "This comment is highly toxic and harmful.",
+        "High": "This comment is highly toxic and harmful.",
         "Medium": "This comment is somewhat negative or passive-aggressive.",
-        "Low":    "This comment is mildly negative but mostly harmless.",
+        "Low": "This comment is mildly negative but mostly harmless.",
     }
     context = context_map.get(category, "This is a potentially negative comment.")
 
@@ -95,7 +93,7 @@ def _build_prompt(comment: str, category: str, model_name: str) -> str:
     return (
         f"<s>[INST] {instruction}\n\n"
         f"Context: {context}\n"
-        f"Comment: \"{comment}\"\n\n"
+        f'Comment: "{comment}"\n\n'
         f"Reply: [/INST]"
     )
 
@@ -122,9 +120,9 @@ def _call_hf_api(model_name: str, prompt: str, token: str) -> str | None:
             "return_full_text": False,
         },
         "options": {
-            "wait_for_model": True,   # wait instead of getting 503 immediately
-            "use_cache": False,       # generate a fresh reply each time
-        }
+            "wait_for_model": True,  # wait instead of getting 503 immediately
+            "use_cache": False,  # generate a fresh reply each time
+        },
     }
 
     try:
@@ -152,9 +150,9 @@ def _call_hf_api(model_name: str, prompt: str, token: str) -> str | None:
             # Clean up any prompt fragments that leaked into the output
             text = text.split("[/INST]")[-1].strip()
             text = text.split("Reply:")[-1].strip()
-            text = text.strip('"\'')
+            text = text.strip("\"'")
 
-            if len(text) > 10:   # ignore trivially short outputs
+            if len(text) > 10:  # ignore trivially short outputs
                 return text
 
     except requests.exceptions.Timeout:
@@ -249,7 +247,9 @@ def test_token() -> dict:
         print(f"OK    Model responded: {test_model}")
         print(f"OK    Sample reply: {reply}")
     else:
-        result["error"] = "Token set but API call failed — model may be loading, try again in 30s"
+        result["error"] = (
+            "Token set but API call failed — model may be loading, try again in 30s"
+        )
         print("FAIL  API call failed.")
         print("      This often means the model is cold-starting on the free tier.")
         print("      Wait 30 seconds and run this again.")

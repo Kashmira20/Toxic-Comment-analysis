@@ -4,9 +4,13 @@
 
 from dataclasses import dataclass
 from src.config import (
-    TOXICITY_WEIGHT, EMOTION_WEIGHT,
-    IMPACT_HIGH_THRESHOLD, IMPACT_MEDIUM_THRESHOLD
+    TOXICITY_WEIGHT,
+    EMOTION_WEIGHT,
+    IMPACT_HIGH_THRESHOLD,
+    IMPACT_MEDIUM_THRESHOLD,
 )
+
+
 @dataclass
 class ImpactResult:
     """
@@ -20,6 +24,7 @@ class ImpactResult:
         top_emotion: Top detected emotion label.
         all_emotions: Full emotion score dict.
     """
+
     toxicity_score: float
     negative_emotion_score: float
     impact_score: float
@@ -28,7 +33,10 @@ class ImpactResult:
     top_emotion: str
     all_emotions: dict
 
-def calculate_impact_score(toxicity_score: float, negative_emotion_score: float) -> float:
+
+def calculate_impact_score(
+    toxicity_score: float, negative_emotion_score: float
+) -> float:
     """
     Weighted combination formula:
       Impact = 0.6 * toxicity + 0.4 * negative_emotion
@@ -43,8 +51,11 @@ def calculate_impact_score(toxicity_score: float, negative_emotion_score: float)
     Returns:
         Impact score in [0, 1], rounded to 4 decimal places.
     """
-    score = (TOXICITY_WEIGHT * toxicity_score) + (EMOTION_WEIGHT * negative_emotion_score)
+    score = (TOXICITY_WEIGHT * toxicity_score) + (
+        EMOTION_WEIGHT * negative_emotion_score
+    )
     return round(min(score, 1.0), 4)
+
 
 def classify_impact(impact_score: float) -> str:
     """
@@ -60,6 +71,7 @@ def classify_impact(impact_score: float) -> str:
     elif impact_score >= IMPACT_MEDIUM_THRESHOLD:
         return "Medium"
     return "Low"
+
 
 def get_suggestion(category: str) -> str:
     """
@@ -92,7 +104,7 @@ def score_comment(
     toxicity_score: float,
     negative_emotion_score: float,
     top_emotion: str,
-    all_emotions: dict
+    all_emotions: dict,
 ) -> ImpactResult:
     """
     Full scoring pipeline — computes impact, category, and suggestion.
@@ -117,5 +129,5 @@ def score_comment(
         category=category,
         suggestion=suggestion,
         top_emotion=top_emotion,
-        all_emotions=all_emotions
+        all_emotions=all_emotions,
     )

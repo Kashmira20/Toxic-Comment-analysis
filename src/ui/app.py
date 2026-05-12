@@ -4,6 +4,7 @@
 
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 import streamlit as st
@@ -15,11 +16,12 @@ st.set_page_config(
     page_title="Toxic Comment Analyzer",
     page_icon="",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
 )
 
 # -- Custom CSS --
-st.markdown("""
+st.markdown(
+    """
 <style>
     .main { padding-top: 2rem; }
     .stTextArea textarea { font-size: 16px; }
@@ -63,7 +65,9 @@ st.markdown("""
         color: #2d3748;
     }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 
 # -- Model Loading --
@@ -115,7 +119,7 @@ comment_input = st.text_area(
     label="Enter a comment to analyze:",
     placeholder="e.g., You are so useless and nobody wants you here.",
     height=120,
-    label_visibility="collapsed"
+    label_visibility="collapsed",
 )
 
 example_comments = {
@@ -152,7 +156,9 @@ if analyze_btn or comment_input:
         with col1:
             render_score_bar("Toxicity Score", result.toxicity_score, "#e53e3e")
         with col2:
-            render_score_bar("Negative Emotion Score", result.negative_emotion_score, "#dd6b20")
+            render_score_bar(
+                "Negative Emotion Score", result.negative_emotion_score, "#dd6b20"
+            )
         with col3:
             render_score_bar("Mental Impact Score", result.impact_score, "#667eea")
 
@@ -176,8 +182,7 @@ if analyze_btn or comment_input:
         # Row 3: AI safe reply
         st.subheader("AI-Generated Safe Reply")
         st.markdown(
-            f'<div class="reply-box">{result.safe_reply}</div>',
-            unsafe_allow_html=True
+            f'<div class="reply-box">{result.safe_reply}</div>', unsafe_allow_html=True
         )
 
         # Expander: emotion breakdown

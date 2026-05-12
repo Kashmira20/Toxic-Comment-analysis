@@ -10,10 +10,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from src.utils.preprocessor import clean_text, batch_clean
 from src.pipeline.impact_scorer import (
-    calculate_impact_score, classify_impact, get_suggestion, score_comment
+    calculate_impact_score,
+    classify_impact,
+    get_suggestion,
+    score_comment,
 )
 
 # Preprocessing Tests
+
 
 class TestPreprocessor:
 
@@ -70,7 +74,9 @@ class TestPreprocessor:
         # "not" must be preserved despite being a stopword
         assert "not" in result
 
+
 # Impact Scoring Tests
+
 
 class TestImpactScorer:
 
@@ -121,14 +127,16 @@ class TestImpactScorer:
             toxicity_score=0.8,
             negative_emotion_score=0.7,
             top_emotion="anger",
-            all_emotions={"anger": 0.7, "joy": 0.1}
+            all_emotions={"anger": 0.7, "joy": 0.1},
         )
         assert result.category in ["Low", "Medium", "High"]
         assert 0 <= result.impact_score <= 1
         assert isinstance(result.suggestion, str)
         assert result.top_emotion == "anger"
 
+
 # Edge Case Tests
+
 
 class TestEdgeCases:
 

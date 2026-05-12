@@ -13,14 +13,16 @@ from src.analyzer import ToxicCommentAnalyzer
 
 # Pydantic Models
 
+
 class AnalyzeRequest(BaseModel):
     text: str = Field(
         ...,
         min_length=1,
         max_length=2000,
         description="The comment text to analyze",
-        example="You are completely useless and nobody likes you."
+        example="You are completely useless and nobody likes you.",
     )
+
 
 class AnalyzeResponse(BaseModel):
     original_text: str
@@ -42,10 +44,12 @@ class HealthResponse(BaseModel):
     status: str
     model_loaded: bool
 
+
 # App Setup
 
 # Store analyzer in app state — initialized once on startup
 analyzer_instance: Optional[ToxicCommentAnalyzer] = None
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -58,11 +62,12 @@ async def lifespan(app: FastAPI):
     # Shutdown: cleanup if needed
     print("Shutting down.")
 
+
 app = FastAPI(
     title="Toxic Comment & Mental Health Impact Analyzer",
     description="Detects toxic comments, analyzes emotional impact, and suggests safe responses.",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
 )
 
 # Allow all origins for development. Restrict in production.
@@ -73,6 +78,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 # Routes
+
 
 @app.get("/", response_class=HTMLResponse)
 def root():
@@ -102,13 +108,12 @@ Content-Type: application/json
     </html>
     """
 
+
 @app.get("/health", response_model=HealthResponse)
 def health_check():
     """Check if the API and models are ready."""
-    return HealthResponse(
-        status="ok",
-        model_loaded=analyzer_instance is not None
-    )
+    return HealthResponse(status="ok", model_loaded=analyzer_instance is not None)
+
 
 @app.post("/analyze", response_model=AnalyzeResponse)
 def analyze_comment(request: AnalyzeRequest):
@@ -117,7 +122,9 @@ def analyze_comment(request: AnalyzeRequest):
     Returns scores, category, suggestion, and an AI-generated response.
     """
     if analyzer_instance is None:
-        raise HTTPException(status_code=503, detail="Model not loaded. Try again in a moment.")
+        raise HTTPException(
+            status_code=503, detail="Model not loaded. Try again in a moment."
+        )
 
     start = time.time()
 
@@ -139,5 +146,5 @@ def analyze_comment(request: AnalyzeRequest):
         top_emotion=result.top_emotion,
         suggestion=result.suggestion,
         safe_reply=result.safe_reply,
-        processing_time_ms=elapsed_ms
+        processing_time_ms=elapsed_ms,
     )

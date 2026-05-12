@@ -2,17 +2,18 @@
 # Wraps a pre-trained HuggingFace model for emotion detection.
 # Design choice: Use SamLowe/roberta-base-go_emotions (fine-tuned on GoEmotions)
 
-'''
- rather than training from scratch. Reasons:
-   - GoEmotions has 58k samples with 28 labels — complex multi-label task
-   - RoBERTa + fine-tuning gives ~0.46 macro-F1 (SOTA for this dataset)
-   - Training from scratch is expensive and slow without a GPU
-   - Pre-trained model gives production-ready accuracy in seconds
-'''
+"""
+rather than training from scratch. Reasons:
+  - GoEmotions has 58k samples with 28 labels — complex multi-label task
+  - RoBERTa + fine-tuning gives ~0.46 macro-F1 (SOTA for this dataset)
+  - Training from scratch is expensive and slow without a GPU
+  - Pre-trained model gives production-ready accuracy in seconds
+"""
 
 from transformers import pipeline as hf_pipeline
 from functools import lru_cache
 from src.config import EMOTION_MODEL_NAME, NEGATIVE_EMOTIONS
+
 
 @lru_cache(maxsize=1)
 def _load_emotion_pipeline():
@@ -25,10 +26,11 @@ def _load_emotion_pipeline():
     return hf_pipeline(
         task="text-classification",
         model=EMOTION_MODEL_NAME,
-        top_k=None,       # Return scores for ALL emotion labels
+        top_k=None,  # Return scores for ALL emotion labels
         truncation=True,
-        max_length=512
+        max_length=512,
     )
+
 
 def get_emotion_scores(text: str) -> dict:
     """
@@ -47,6 +49,7 @@ def get_emotion_scores(text: str) -> dict:
     # results is a list of lists: [[{"label": "joy", "score": 0.82}, ...]]
     scores = {item["label"]: round(item["score"], 4) for item in results[0]}
     return scores
+
 
 def get_negative_emotion_score(text: str) -> tuple:
     """
@@ -67,8 +70,7 @@ def get_negative_emotion_score(text: str) -> tuple:
 
     # Sum probabilities of negative emotions
     negative_score = sum(
-        score for label, score in all_scores.items()
-        if label in NEGATIVE_EMOTIONS
+        score for label, score in all_scores.items() if label in NEGATIVE_EMOTIONS
     )
     negative_score = round(min(negative_score, 1.0), 4)
 

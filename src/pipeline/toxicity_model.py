@@ -10,16 +10,24 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score,
-    f1_score, classification_report
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    classification_report,
 )
 from sklearn.pipeline import Pipeline
 
 from src.config import (
-    TFIDF_MAX_FEATURES, TFIDF_NGRAM_RANGE,
-    RANDOM_STATE, TEST_SIZE,
-    TFIDF_PATH, TOXICITY_MODEL_PATH, MODELS_DIR
+    TFIDF_MAX_FEATURES,
+    TFIDF_NGRAM_RANGE,
+    RANDOM_STATE,
+    TEST_SIZE,
+    TFIDF_PATH,
+    TOXICITY_MODEL_PATH,
+    MODELS_DIR,
 )
+
 
 def build_pipeline() -> Pipeline:
 
@@ -28,21 +36,24 @@ def build_pipeline() -> Pipeline:
     tfidf = TfidfVectorizer(
         max_features=TFIDF_MAX_FEATURES,
         ngram_range=TFIDF_NGRAM_RANGE,
-        sublinear_tf=True,      # Apply log(1+tf) — helps with term frequency skew
+        sublinear_tf=True,  # Apply log(1+tf) — helps with term frequency skew
         strip_accents="unicode",
         analyzer="word",
-        min_df=2                # Ignore extremely rare terms
+        min_df=2,  # Ignore extremely rare terms
     )
     lr = LogisticRegression(
         max_iter=1000,
-        C=1.0,                  # Inverse regularization strength
+        C=1.0,  # Inverse regularization strength
         solver="lbfgs",
         random_state=RANDOM_STATE,
-        class_weight="balanced" # Handles class imbalance in Jigsaw (~10% toxic)
+        class_weight="balanced",  # Handles class imbalance in Jigsaw (~10% toxic)
     )
     return Pipeline([("tfidf", tfidf), ("classifier", lr)])
 
-def train(df: pd.DataFrame, text_col: str = "clean_text", label_col: str = "label") -> dict:
+
+def train(
+    df: pd.DataFrame, text_col: str = "clean_text", label_col: str = "label"
+) -> dict:
     """
     Train the toxicity model and return evaluation metrics.
 
@@ -81,13 +92,17 @@ def train(df: pd.DataFrame, text_col: str = "clean_text", label_col: str = "labe
         print(f"  {k}: {v}")
 
     print("\nClassification Report:")
-    print(classification_report(y_test, y_pred, target_names=["Clean", "Toxic"], zero_division=0))
+    print(
+        classification_report(
+            y_test, y_pred, target_names=["Clean", "Toxic"], zero_division=0
+        )
+    )
 
     return {
         "pipeline": pipeline,
         "metrics": metrics,
         "X_test": X_test,
-        "y_test": y_test
+        "y_test": y_test,
     }
 
 

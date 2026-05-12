@@ -9,6 +9,7 @@ from datasets import load_dataset
 from src.config import RAW_DATA_DIR, PROCESSED_DATA_DIR
 from src.utils.preprocessor import batch_clean
 
+
 def load_jigsaw_data(csv_path: str = None, sample_size: int = None) -> pd.DataFrame:
     """
     Load Jigsaw toxic comment dataset from a local CSV file.
@@ -36,7 +37,14 @@ def load_jigsaw_data(csv_path: str = None, sample_size: int = None) -> pd.DataFr
     df = df.dropna(subset=["comment_text"])
 
     # Create binary label
-    toxic_columns = ["toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate"]
+    toxic_columns = [
+        "toxic",
+        "severe_toxic",
+        "obscene",
+        "threat",
+        "insult",
+        "identity_hate",
+    ]
     existing_cols = [c for c in toxic_columns if c in df.columns]
     df["label"] = (df[existing_cols].sum(axis=1) > 0).astype(int)
 
@@ -44,12 +52,17 @@ def load_jigsaw_data(csv_path: str = None, sample_size: int = None) -> pd.DataFr
 
     if sample_size:
         # Stratified sample to preserve class ratio
-        df = df.groupby("label", group_keys=False).apply(
-            lambda x: x.sample(min(len(x), sample_size // 2), random_state=42)
-        ).reset_index(drop=True)
+        df = (
+            df.groupby("label", group_keys=False)
+            .apply(lambda x: x.sample(min(len(x), sample_size // 2), random_state=42))
+            .reset_index(drop=True)
+        )
 
-    print(f"Jigsaw dataset loaded: {len(df)} rows | Toxic: {df['label'].sum()} | Clean: {(df['label'] == 0).sum()}")
+    print(
+        f"Jigsaw dataset loaded: {len(df)} rows | Toxic: {df['label'].sum()} | Clean: {(df['label'] == 0).sum()}"
+    )
     return df
+
 
 def load_goemotions_data(split: str = "train", sample_size: int = None) -> pd.DataFrame:
     """
@@ -69,10 +82,13 @@ def load_goemotions_data(split: str = "train", sample_size: int = None) -> pd.Da
     df = pd.DataFrame({"text": dataset["text"], "labels": dataset["labels"]})
 
     if sample_size:
-        df = df.sample(min(sample_size, len(df)), random_state=42).reset_index(drop=True)
+        df = df.sample(min(sample_size, len(df)), random_state=42).reset_index(
+            drop=True
+        )
 
     print(f"GoEmotions dataset loaded: {len(df)} rows")
     return df
+
 
 def preprocess_and_save(df: pd.DataFrame, filename: str) -> pd.DataFrame:
     """
@@ -99,6 +115,7 @@ def preprocess_and_save(df: pd.DataFrame, filename: str) -> pd.DataFrame:
 
     return df
 
+
 def generate_synthetic_data(n_samples: int = 500) -> pd.DataFrame:
     """
     Generate a small synthetic dataset for testing when Jigsaw CSV is unavailable.
@@ -124,7 +141,7 @@ def generate_synthetic_data(n_samples: int = 500) -> pd.DataFrame:
         "i appreciate your feedback on this",
     ] * (n_samples // 10)
 
-    texts = toxic_samples[:n_samples // 2] + clean_samples[:n_samples // 2]
+    texts = toxic_samples[: n_samples // 2] + clean_samples[: n_samples // 2]
     labels = [1] * (n_samples // 2) + [0] * (n_samples // 2)
 
     df = pd.DataFrame({"text": texts, "label": labels})

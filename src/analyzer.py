@@ -9,6 +9,7 @@ from src.pipeline.emotion_model import get_negative_emotion_score
 from src.pipeline.impact_scorer import score_comment, ImpactResult
 from src.pipeline.reply_generator import generate_safe_reply
 
+
 @dataclass
 class AnalysisOutput:
     # Final output object returned to the UI or API caller.
@@ -81,7 +82,7 @@ class ToxicCommentAnalyzer:
             toxicity_score=toxicity_score,
             negative_emotion_score=neg_emotion_score,
             top_emotion=top_emotion,
-            all_emotions=all_emotions
+            all_emotions=all_emotions,
         )
 
         # Step 5: Generate safe reply
@@ -97,5 +98,5 @@ class ToxicCommentAnalyzer:
             top_emotion=top_emotion,
             suggestion=impact_result.suggestion,
             safe_reply=safe_reply,
-            all_emotions=all_emotions
+            all_emotions=all_emotions,
         )

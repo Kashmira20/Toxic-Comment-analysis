@@ -10,7 +10,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from src.pipeline.data_loader import (
-    load_jigsaw_data, preprocess_and_save, generate_synthetic_data
+    load_jigsaw_data,
+    preprocess_and_save,
+    generate_synthetic_data,
 )
 from src.pipeline.toxicity_model import train, save_model
 from src.config import RAW_DATA_DIR
@@ -21,19 +23,19 @@ def parse_args():
     parser.add_argument(
         "--use-synthetic",
         action="store_true",
-        help="Use synthetic data instead of Jigsaw CSV (for testing without dataset)"
+        help="Use synthetic data instead of Jigsaw CSV (for testing without dataset)",
     )
     parser.add_argument(
         "--sample-size",
         type=int,
         default=None,
-        help="Limit dataset size for faster training (e.g., 5000)"
+        help="Limit dataset size for faster training (e.g., 5000)",
     )
     parser.add_argument(
         "--csv-path",
         type=str,
         default=None,
-        help="Path to Jigsaw train.csv (defaults to data/raw/jigsaw_train.csv)"
+        help="Path to Jigsaw train.csv (defaults to data/raw/jigsaw_train.csv)",
     )
     return parser.parse_args()
 
@@ -53,7 +55,9 @@ def main():
         csv_path = args.csv_path or (RAW_DATA_DIR / "jigsaw_train.csv")
         if not Path(csv_path).exists():
             print(f"\nJigsaw CSV not found at: {csv_path}")
-            print("Download from: https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data")
+            print(
+                "Download from: https://www.kaggle.com/c/jigsaw-toxic-comment-classification-challenge/data"
+            )
             print("\nFalling back to synthetic data for demonstration.")
             df = generate_synthetic_data(n_samples=1000)
         else:
