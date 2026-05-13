@@ -4,13 +4,12 @@
 
 import sys
 from pathlib import Path
+import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-import streamlit as st
-from src.config import TOXICITY_MODEL_PATH
-from src.analyzer import ToxicCommentAnalyzer
 
-# noqa: E402  # noqa: E402
+from src.config import TOXICITY_MODEL_PATH  # noqa: E402
+from src.analyzer import ToxicCommentAnalyzer  # noqa: E402
 
 st.set_page_config(
     page_title="Toxic Comment Analyzer",
