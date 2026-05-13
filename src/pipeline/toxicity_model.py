@@ -1,10 +1,7 @@
 # src/pipeline/toxicity_model.py
 # Trains a TF-IDF + Logistic Regression toxicity classifier.
-# Design choice: LR is interpretable, fast to train, and competitive for
-# binary text classification with TF-IDF features.
 
 import joblib
-import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -23,48 +20,33 @@ from src.config import (
     TFIDF_NGRAM_RANGE,
     RANDOM_STATE,
     TEST_SIZE,
-    TFIDF_PATH,
     TOXICITY_MODEL_PATH,
     MODELS_DIR,
 )
 
 
-def build_pipeline() -> Pipeline:
-
-    # Build a sklearn Pipeline: TF-IDF vectorizer + Logistic Regression.
-    # Using a Pipeline ensures the vectorizer is fitted only on training data, preventing data leakage during evaluation.
+def build_pipeline():
+    """Build sklearn Pipeline: TF-IDF vectorizer + Logistic Regression."""
     tfidf = TfidfVectorizer(
         max_features=TFIDF_MAX_FEATURES,
         ngram_range=TFIDF_NGRAM_RANGE,
-        sublinear_tf=True,  # Apply log(1+tf) — helps with term frequency skew
+        sublinear_tf=True,
         strip_accents="unicode",
         analyzer="word",
-        min_df=2,  # Ignore extremely rare terms
+        min_df=2,
     )
     lr = LogisticRegression(
         max_iter=1000,
-        C=1.0,  # Inverse regularization strength
+        C=1.0,
         solver="lbfgs",
         random_state=RANDOM_STATE,
-        class_weight="balanced",  # Handles class imbalance in Jigsaw (~10% toxic)
+        class_weight="balanced",
     )
     return Pipeline([("tfidf", tfidf), ("classifier", lr)])
 
 
-def train(
-    df: pd.DataFrame, text_col: str = "clean_text", label_col: str = "label"
-) -> dict:
-    """
-    Train the toxicity model and return evaluation metrics.
-
-    Args:
-        df: Preprocessed DataFrame.
-        text_col: Column containing cleaned text.
-        label_col: Column containing binary labels (0/1).
-
-    Returns:
-        dict with keys: pipeline, metrics, X_test, y_test
-    """
+def train(df, text_col="clean_text", label_col="label"):
+    """Train the toxicity model and return evaluation metrics."""
     X = df[text_col].values
     y = df[label_col].values
 
@@ -78,7 +60,6 @@ def train(
     pipeline.fit(X_train, y_train)
 
     y_pred = pipeline.predict(X_test)
-    y_prob = pipeline.predict_proba(X_test)[:, 1]
 
     metrics = {
         "accuracy": round(accuracy_score(y_test, y_pred), 4),
@@ -98,21 +79,18 @@ def train(
         )
     )
 
-    return {
-        "pipeline": pipeline,
-        "metrics": metrics,
-        "X_test": X_test,
-        "y_test": y_test,
-    }
+    return {"pipeline": pipeline, "metrics": metrics, "X_test": X_test, "y_test": y_test}
 
 
-def save_model(pipeline: Pipeline) -> None:  # Persist the trained pipeline to disk.
+def save_model(pipeline):
+    """Persist the trained pipeline to disk."""
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipeline, TOXICITY_MODEL_PATH)
     print(f"Model saved to {TOXICITY_MODEL_PATH}")
 
 
-def load_model() -> Pipeline:  # Load the trained pipeline from disk.
+def load_model():
+    """Load the trained pipeline from disk."""
     if not TOXICITY_MODEL_PATH.exists():
         raise FileNotFoundError(
             f"No trained model found at {TOXICITY_MODEL_PATH}. "
@@ -121,17 +99,8 @@ def load_model() -> Pipeline:  # Load the trained pipeline from disk.
     return joblib.load(TOXICITY_MODEL_PATH)
 
 
-def predict_toxicity(text: str, pipeline: Pipeline = None) -> float:
-    """
-    Return toxicity probability for a single input string.
-
-    Args:
-        text: Cleaned input text.
-        pipeline: Optional pre-loaded pipeline. Loaded from disk if None.
-
-    Returns:
-        Float in [0, 1] — probability of being toxic.
-    """
+def predict_toxicity(text, pipeline=None):
+    """Return toxicity probability (0-1) for a single input string."""
     if pipeline is None:
         pipeline = load_model()
     prob = pipeline.predict_proba([text])[0][1]
