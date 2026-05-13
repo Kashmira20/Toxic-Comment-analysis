@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 import streamlit as st
 from src.config import TOXICITY_MODEL_PATH
 from src.analyzer import ToxicCommentAnalyzer
+
 # noqa: E402  # noqa: E402
 
 st.set_page_config(
@@ -19,7 +20,7 @@ st.set_page_config(
 )
 
 st.markdown(
-"""
+    """
 <style>
     .main { padding-top: 2rem; }
     .stTextArea textarea { font-size: 16px; }
@@ -47,6 +48,7 @@ st.markdown(
 """,
     unsafe_allow_html=True,
 )
+
 
 @st.cache_resource(show_spinner="Loading analysis models...")
 def load_analyzer():
@@ -82,10 +84,7 @@ st.markdown(
 analyzer = load_analyzer()
 
 if analyzer is None:
-    st.error(
-        "No trained model found. "
-        "Please run `python train_pipeline.py` first."
-    )
+    st.error("No trained model found. " "Please run `python train_pipeline.py` first.")
     st.stop()
 
 st.markdown("---")
@@ -164,4 +163,4 @@ if analyze_btn or comment_input:
                 st.caption(f"{score:.4f}")
 
 st.markdown("---")
-st.caption("Built with Scikit-learn, HuggingFace Transformers, and Streamlit.")    
+st.caption("Built with Scikit-learn, HuggingFace Transformers, and Streamlit.")

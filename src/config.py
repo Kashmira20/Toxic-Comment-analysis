@@ -22,9 +22,18 @@ TEST_SIZE = 0.2
 EMOTION_MODEL_NAME = "SamLowe/roberta-base-go_emotions"
 
 NEGATIVE_EMOTIONS = {
-    "anger", "annoyance", "disapproval", "disgust",
-    "embarrassment", "fear", "grief", "nervousness",
-    "remorse", "sadness", "confusion", "disappointment",
+    "anger",
+    "annoyance",
+    "disapproval",
+    "disgust",
+    "embarrassment",
+    "fear",
+    "grief",
+    "nervousness",
+    "remorse",
+    "sadness",
+    "confusion",
+    "disappointment",
 }
 
 # -- Impact scoring --

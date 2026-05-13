@@ -60,7 +60,7 @@ def _build_prompt(comment, category, model_name):
     return (
         f"<s>[INST] {instruction}\n\n"
         f"Context: {context}\n"
-        f"Comment: \"{comment}\"\n\n"
+        f'Comment: "{comment}"\n\n'
         "Reply: [/INST]"
     )
 

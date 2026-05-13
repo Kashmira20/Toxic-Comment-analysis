@@ -24,8 +24,12 @@ def load_jigsaw_data(csv_path=None, sample_size=None):
     df = df.dropna(subset=["comment_text"])
 
     toxic_columns = [
-        "toxic", "severe_toxic", "obscene",
-        "threat", "insult", "identity_hate",
+        "toxic",
+        "severe_toxic",
+        "obscene",
+        "threat",
+        "insult",
+        "identity_hate",
     ]
     existing_cols = [c for c in toxic_columns if c in df.columns]
     df["label"] = (df[existing_cols].sum(axis=1) > 0).astype(int)
@@ -54,7 +58,9 @@ def load_goemotions_data(split="train", sample_size=None):
     dataset = _hf_load_dataset("go_emotions", "simplified", split=split)
     df = pd.DataFrame({"text": dataset["text"], "labels": dataset["labels"]})
     if sample_size:
-        df = df.sample(min(sample_size, len(df)), random_state=42).reset_index(drop=True)
+        df = df.sample(min(sample_size, len(df)), random_state=42).reset_index(
+            drop=True
+        )
     print(f"GoEmotions loaded: {len(df)} rows")
     return df
 

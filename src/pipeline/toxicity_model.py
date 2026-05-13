@@ -79,7 +79,12 @@ def train(df, text_col="clean_text", label_col="label"):
         )
     )
 
-    return {"pipeline": pipeline, "metrics": metrics, "X_test": X_test, "y_test": y_test}
+    return {
+        "pipeline": pipeline,
+        "metrics": metrics,
+        "X_test": X_test,
+        "y_test": y_test,
+    }
 
 
 def save_model(pipeline):
