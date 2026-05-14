@@ -1,7 +1,7 @@
 # src/pipeline/data_loader.py
 # Loads and prepares datasets for training.
 
-import pandas as pd # noqa: F401
+import pandas as pd  # noqa: F401
 from src.config import RAW_DATA_DIR, PROCESSED_DATA_DIR
 from src.utils.preprocessor import batch_clean
 
@@ -11,6 +11,7 @@ try:
     _HF_DATASETS_AVAILABLE = True
 except ImportError:
     _HF_DATASETS_AVAILABLE = False
+
 
 def load_jigsaw_data(csv_path=None, sample_size=None):
     """Load Jigsaw toxic comment dataset from a local CSV file."""
@@ -45,6 +46,7 @@ def load_jigsaw_data(csv_path=None, sample_size=None):
     )
     return df
 
+
 def load_goemotions_data(split="train", sample_size=None):
     """Load GoEmotions dataset from HuggingFace. Requires: pip install datasets"""
     if not _HF_DATASETS_AVAILABLE:
@@ -60,6 +62,7 @@ def load_goemotions_data(split="train", sample_size=None):
     print(f"GoEmotions loaded: {len(df)} rows")
     return df
 
+
 def preprocess_and_save(df, filename):
     """Run text cleaning and persist to processed/."""
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -71,6 +74,7 @@ def preprocess_and_save(df, filename):
     df.to_csv(output_path, index=False)
     print(f"Saved to {output_path}")
     return df
+
 
 def generate_synthetic_data(n_samples=500):
     """Generate synthetic data for testing when Jigsaw CSV is unavailable."""
