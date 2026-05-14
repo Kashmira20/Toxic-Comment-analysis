@@ -4,16 +4,15 @@
 
 import sys
 from pathlib import Path
-
 import pytest  # noqa: F401 — used via pytest decorators and skip
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.utils.preprocessor import (
+from src.utils.preprocessor import (  # noqa: E402
     clean_text,
     batch_clean,
     _NLTK_AVAILABLE,
-)  # noqa: E402
+)
 from src.pipeline.impact_scorer import (  # noqa: E402
     calculate_impact_score,
     classify_impact,
