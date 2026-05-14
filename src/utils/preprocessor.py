@@ -3,20 +3,24 @@
 
 import re
 import string
-import nltk
-from nltk.corpus import stopwords
-from nltk.tokenize import word_tokenize
 
-# Download required NLTK data on first run
-nltk.download("punkt", quiet=True)
-nltk.download("stopwords", quiet=True)
-nltk.download("punkt_tab", quiet=True)
+try:
+    import nltk
+    from nltk.corpus import stopwords
+    from nltk.tokenize import word_tokenize
 
-STOP_WORDS = set(stopwords.words("english"))
+    nltk.download("punkt", quiet=True)
+    nltk.download("stopwords", quiet=True)
+    nltk.download("punkt_tab", quiet=True)
 
-# Keep negation words — removing them would lose "not bad" vs "bad" distinction
+    _NLTK_AVAILABLE = True
+    _STOP_WORDS = set(stopwords.words("english"))
+except ImportError:
+    _NLTK_AVAILABLE = False
+    _STOP_WORDS = set()
+
 NEGATION_WORDS = {"not", "no", "never", "neither", "nor", "none"}
-FILTERED_STOP_WORDS = STOP_WORDS - NEGATION_WORDS
+FILTERED_STOP_WORDS = _STOP_WORDS - NEGATION_WORDS
 
 
 def clean_text(text: str, remove_stopwords: bool = False) -> str:
